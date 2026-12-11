@@ -33,7 +33,7 @@ header p{margin:0;font-weight:700}
 #stage{grid-area:stage;position:relative;border-radius:18px;overflow:hidden;background:var(--ivory);border:6px solid var(--deep)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #menu{grid-area:menu;background:var(--ivory);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
-#scroll{overflow-y:auto;flex:1;padding:14px 16px;-webkit-overflow-scrolling:touch}
+#scroll{position:relative;overflow-y:auto;flex:1;padding:14px 16px;-webkit-overflow-scrolling:touch}
 #songs{display:grid;gap:6px}
 .song{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 10px;text-align:left;padding:8px 14px;min-height:54px;border-radius:12px;background:var(--soft)}
 .song b{font-weight:900;font-size:17px;line-height:1.3}
@@ -48,7 +48,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .seg button[aria-checked=true]{background:var(--red);color:#fff}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-weight:700}
 .chk input{width:24px;height:24px;accent-color:var(--red)}
-#add{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:8px;border:2px dashed var(--red);border-radius:12px;color:var(--deep);font-weight:900;cursor:pointer;text-align:center;padding:4px 10px}
+#add{position:relative;display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:8px;border:2px dashed var(--red);border-radius:12px;color:var(--deep);font-weight:900;cursor:pointer;text-align:center;padding:4px 10px}
 #add:focus-within{outline:3px solid var(--yellow)}
 #add input{position:absolute;width:1px;height:1px;opacity:0}
 #note{margin:6px 0 0;font-weight:700;font-size:14px;color:var(--deep)}#note:empty{display:none}
