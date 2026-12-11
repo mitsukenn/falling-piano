@@ -56,6 +56,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #midi select{font:700 16px/1 "Zen Maru Gothic",sans-serif;color:var(--ink);width:100%;min-height:44px;border:2px solid #e3bfb3;border-radius:12px;background:#fff;padding:0 8px}
 #del{min-height:44px;padding:0 14px;margin-top:8px;border-radius:12px;background:var(--soft);font-weight:700}
 .song b{overflow-wrap:anywhere}
+#o-level{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}#o-level button{grid-column:span 2}#o-level button:nth-child(n+4){grid-column:span 3}
+#cnt{margin:6px 0 0;font-size:14px;font-weight:700}
 #credit{margin:10px 0 0;font-size:13px}#credit a{color:var(--deep)}
 #go{display:flex;gap:10px;padding:12px 16px;border-top:2px solid var(--soft)}
 .big{flex:2;min-height:56px;border-radius:14px;background:var(--red);color:#fff;font:400 20px/1 "Mochiy Pop One","Zen Maru Gothic",sans-serif;box-shadow:0 5px 0 var(--deep)}
@@ -110,6 +112,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
    <div class="opt"><span>伴奏</span><div class="seg" id="o-acc" role="radiogroup" aria-label="伴奏"></div></div>
    <div class="opt"><span>鍵盤の数</span><div class="seg" id="o-keys" role="radiogroup" aria-label="鍵盤の数"></div></div>
    <div class="opt"><span>むずかしさ</span><div class="seg" id="o-level" role="radiogroup" aria-label="むずかしさ"></div></div>
+   <p id="cnt" role="status"></p>
    <div class="opt"><span>はやさ</span><div class="seg" id="o-rate" role="radiogroup" aria-label="はやさ"></div></div>
    <label class="chk"><input type="checkbox" id="nofail">ミスしても最後まで弾く</label>
    <p id="credit">ピアノの音: <a href="https://sfzinstruments.github.io/pianos/salamander" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm、<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>）を短く加工して使用</p>
@@ -163,7 +166,7 @@ const pitch=s=>{const a=/^([A-G])(#?)(\d)$/.exec(s);return 12*(+a[3]+1)+PC[a[1]]
 for(const s of SONGS){
  let t=0;s.mel=[];
  for(const k of s.m.trim().split(/\s+/)){const[n,d]=k.split('-');const u=d?+d:1;if(n!=='r')s.mel.push({b:t,d:u,p:pitch(n)});t+=u}
- s.len=t;let b=0;s.ch=[];
+ s.len=t;let b=0;s.ch=[];s.ph=+(/^-\*(\d+)/.exec(s.c.trim())||[0,0])[1];
  for(const k of s.c.trim().split(/\s+/)){const[n,d]=k.split('*');const u=d?+d:s.cl;const a=/^([A-G])(m?)$/.exec(n);
   if(a){let r=36+PC[a[1]];if(r<41)r+=12;s.ch.push({b,d:u,r,t:[r,r+7,r+12,r+12+(a[2]?3:4),r+19]})}b+=u}
  s.chLen=b;if(Math.abs(b-t)>.01)console.warn('長さ不一致',s.id,t,b);
@@ -221,19 +224,29 @@ function fromMidi(m){
 const MK='futtekuru-piano-midi-v1';let mids=[];
 try{mids=JSON.parse(localStorage.getItem(MK)||'[]');for(const m of mids)SONGS.push(fromMidi(m))}catch{}
 const keepMidi=()=>{try{localStorage.setItem(MK,JSON.stringify(mids));return true}catch{return false}};
+/* むずかしさごとに、自分で押す音を選ぶ。残りはグレーのバーになり曲が鳴らす。拍の頭と長い音を優先 */
+const LV=[['やさしい',.4,.7],['かんたん',.62,.42],['ふつう',.82,.2],['むずかしい',1,0],['達人',1,0]];
+function choose(s,level){
+ const[,keep,gap]=LV[level],M=s.mel;if(keep===1)return new Set(M);
+ const sec=60/s.bpm,on=(b,u)=>Math.abs(b/u-Math.round(b/u))<.01;
+ const w=M.map((n,i)=>{const b=n.b-s.ph;return{n,i,s:i===0?9:!s.cl?Math.min(2,n.d):on(b,s.cl*2)?4:on(b,s.cl)?3:on(b,s.cl/2)?2:on(b,1)?1:0}}).sort((a,b)=>b.s-a.s||b.n.d-a.n.d||a.i-b.i);
+ const ts=[],set=new Set();let prev=null;
+ for(const o of w){if(set.size>=M.length*keep&&(!s.cl||o.s!==prev||set.size>=M.length*(keep+.12)))break;
+  const x=o.n.b*sec;if(ts.some(y=>Math.abs(y-x)<gap-.005))continue;ts.push(x);set.add(o.n);prev=o.s}
+ return set}
 /* ---------- 譜面づくり ---------- */
 const HOLD=.8;
 function build(s,keys,level,rate){
- const q=60/s.bpm/rate,notes=[],acc=[],ghost=[];let last=-9;
+ const q=60/s.bpm/rate,notes=[],acc=[],ghost=[],mine=choose(s,level);
  for(const c of s.ch)for(const[o,i]of s.pat)if(o<c.d)acc.push({t:(c.b+o)*q,p:c.t[i],v:i?.2:.34,d:Math.min(1.6,(c.d-o)*q+.1)});
  for(const e of s.ext||[])acc.push({t:e.t*q,p:e.p,v:e.v,d:Math.min(4,e.d*q)});
  for(const n of s.mel){const t=n.b*q;
-  if(level===0&&(t-last)*rate<.42){ghost.push({g:1,t,p:n.p,k:n.p,v:.42,d:Math.max(.1,n.d*q)});continue}
-  last=t;notes.push({t,d:n.d*q,p:n.p})}
+  if(!mine.has(n)){ghost.push({g:1,t,p:n.p,k:n.p,v:.42,d:Math.max(.1,n.d*q)});continue}
+  notes.push({t,d:n.d*q,p:n.p})}
  acc.sort((a,b)=>a.t-b.t);
- if(level===2&&s.ext)for(const n of notes){if(n.d*rate<.3)continue;const e=acc.find(e=>!e.x&&Math.abs(e.t-n.t)<.03&&n.p-e.p>=3&&n.p-e.p<=12);if(e){e.x=1;n.two=e.p}}
+ if(level===4&&s.ext)for(const n of notes){if(n.d*rate<.3)continue;const e=acc.find(e=>!e.x&&Math.abs(e.t-n.t)<.03&&n.p-e.p>=3&&n.p-e.p<=12);if(e){e.x=1;n.two=e.p}}
  const free=[...(S.acc?acc.filter(a=>!a.x):[]),...ghost].sort((a,b)=>a.t-b.t);
- if(level===2){const ex=[];for(const n of notes){
+ if(level===4){const ex=[];for(const n of notes){
   const c=s.ch.find(c=>Math.abs(c.b*q-n.t)<.01);if(!n.two&&(!c||n.d*rate<.3))continue;
   let h=n.two||0;if(!h)for(let p=n.p-3;p>=n.p-9;p--)if(c.t.some(x=>(x-p)%12===0)){h=p;break}
   if(h)ex.push({t:n.t,d:n.d,p:h})}
@@ -297,20 +310,21 @@ function sing(p,delay,v,d){mel=mel.filter(m=>{if(Math.abs(m.p-p)>2)return perfor
 /* ---------- 設定 ---------- */
 const KEY='futtekuru-piano-v1';let save={best:{}};
 try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
-const S={song:0,keys:Math.max(innerWidth,innerHeight)>=1000?22:15,level:0,rate:1,nofail:false,judge:1,ofs:0,acc:0,...(save.set||{})};
+const S={song:0,keys:Math.max(innerWidth,innerHeight)>=1000?22:15,level:1,rate:1,nofail:false,judge:1,ofs:0,acc:0,...(save.set||{})};
 if(!SONGS[S.song])S.song=0;delete S.mode;
+if(S.v!==2){if(save.set)S.level=[1,3,4][S.level]??1;S.v=2}if(!LV[S.level])S.level=1;
 const store=()=>{save.set=S;try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
-const bestKey=()=>[SONGS[S.song].id,['wait','easy','key'][S.judge],S.level].join('/');
+const bestKey=()=>[SONGS[S.song].id,['wait','easy','key'][S.judge],'L'+S.level].join('/');
 const starN=p=>p>=.92?3:p>=.78?2:p>=.55?1:0;
 const stars=n=>'<i>'+'★'.repeat(n)+'</i>'+'★'.repeat(3-n);
 function menu(){
  $('songs').innerHTML=SONGS.map((s,i)=>{let b=0;for(const k in save.best)if(k.startsWith(s.id+'/'))b=Math.max(b,save.best[k]);
   return`<button class="song" role="radio" data-i="${i}" aria-checked="${i===S.song}"><b>${esc(s.name)}</b><small>${s.by} <span style="white-space:nowrap">難しさ${s.lv}/5</span></small><span class="st" aria-label="星${starN(b/1e6)}つ">${stars(starN(b/1e6))}</span></button>`}).join('');
  const seg=(id,k,o)=>$(id).innerHTML=o.map(([v,n])=>`<button role="radio" data-k="${k}" data-v="${v}" aria-checked="${S[k]==v}">${n}</button>`).join('');
- seg('o-judge','judge',[[0,'待ってくれる'],[1,'やさしい'],[2,'きびしい']]);
+ seg('o-judge','judge',[[0,'待ってくれる'],[1,'ゆるめ'],[2,'きびしめ']]);
  seg('o-acc','acc',[[0,'なし'],[1,'あり']]);
  seg('o-keys','keys',[[15,'25鍵'],[22,'37鍵']]);
- seg('o-level','level',[[0,'かんたん'],[1,'ふつう'],[2,'むずかしい']]);
+ seg('o-level','level',LV.map((l,i)=>[i,l[0]]));
  seg('o-rate','rate',[[.75,'ゆっくり'],[1,'ふつう'],[1.25,'はやい']]);
  $('nofail').checked=S.nofail;
  const m=SONGS[S.song].midi;$('midi').classList.toggle('on',!!m);$('del').textContent='この曲をリストから消す';$('del').dataset.sure='';
@@ -321,7 +335,8 @@ const fall=()=>Math.min(2.3,Math.max(1.35,2/G.rate));
 function begin(kind,rate=S.rate){
  const s=SONGS[S.song];held.clear();fx.length=0;press.clear();hush();
  G={kind,rate,s,c:build(s,S.keys,S.level,rate),t:-2.6,run:true,wait:0,pt:0,combo:0,max:0,life:100,n:[0,0,0,0],msg:'',mt:0,first:0,fi:0};
- if(kind==='attract')G.t=3;
+ if(kind==='attract'){G.t=3;const a=G.c.notes.length,b=G.c.ghost.length;
+  $('cnt').textContent=`押すバー ${a}本、${b?'グレー（自動で鳴る）'+b+'本':'グレーなし'}${S.level===4?'。2本同時に押すバーもあります':''}`}
  document.body.classList.toggle('play',kind!=='attract');$('dlg').classList.remove('on');
  if(kind!=='attract'){audio();if(ac)for(const n of[...G.c.notes,...G.c.free])buf(n.p)}
  lastT=0;hud()}
@@ -399,7 +414,7 @@ function draw(dt){
  for(const[k]of press){const[a,b]=keyRect(k);const g=x.createLinearGradient(0,line*.35,0,line);g.addColorStop(0,'rgba(255,210,63,0)');g.addColorStop(1,'rgba(255,210,63,.85)');x.fillStyle=g;x.fillRect(a,line*.35,b,line*.65)}
  if(G.combo>=5&&G.kind!=='attract'){x.textAlign='center';x.fillStyle='rgba(211,32,59,.2)';x.font=`${Math.min(130,W*.24)}px "Mochiy Pop One",sans-serif`;x.fillText(G.combo,W/2,line*.42)}
  /* バー */
- for(const n of G.c.ghost){if(n.t<G.t)continue;if(n.t-G.t>fall())break;const[a,w]=rect(n),b=yOf(n.t);rr(a+w*.3,yOf(n.t+n.d)+4,w*.4,Math.max(10,b-yOf(n.t+n.d)-4),6,'#dcb5a8')}
+ for(const n of G.c.ghost){if(n.t<G.t)continue;if(n.t-G.t>fall())break;const[a,w]=rect(n),b=yOf(n.t);rr(a+w*.3,yOf(n.t+n.d)+4,w*.4,Math.max(10,b-yOf(n.t+n.d)-4),6,'#b9aeb0')}
  const lab=Math.min(20,Math.max(13,cw*.26));
  for(let i=G.first;i<G.c.notes.length;i++){const n=G.c.notes[i];if(n.t-G.t>fall())break;
   if(n.st===3||n.st===1&&(!n.hold||n.hd))continue;
