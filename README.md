@@ -25,4 +25,8 @@
 
 ## しくみ
 
-`index.html` 1つだけで動きます。ピアノの音はWeb Audioでその場で合成しています。
+`index.html` と、ピアノの音が入った `piano/` だけで動きます。音が届くまでの間だけ、Web Audioの合成音で代わりをします。
+
+## ピアノの音のクレジット
+
+[Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander)（Alexander Holm、[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）を使っています。`piano/` の音は、元の音源を3半音おきに選び、モノラル化・短縮・MP3への再圧縮をしたものです。
