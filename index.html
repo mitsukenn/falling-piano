@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ふってくるピアノ</title>
-<meta name="claude:search" content="上から流れてくるバーを押すとピアノ曲が演奏できるリズムゲーム。きよしこの夜などのクリスマス曲、きらきら星、エリーゼのためになど19曲と、自分で読み込んだMIDIファイルの曲を、25鍵か37鍵の本物の鍵盤の並びで、横向きの画面いっぱいに弾く。赤いおもちゃのピアノの見た目。音ゲー、ピアノタイル、Magic Tiles、piano tiles、rhythm game。">
+<meta name="claude:search" content="上から流れてくるバーを押すとピアノ曲が演奏できるリズムゲーム。きよしこの夜などのクリスマス曲、きらきら星、森のくまさんなどの童謡、エリーゼのためになど31曲と、自分で読み込んだMIDIファイルの曲を、25鍵か37鍵の本物の鍵盤の並びで、横向きの画面いっぱいに弾く。赤いおもちゃのピアノの見た目。音ゲー、ピアノタイル、Magic Tiles、piano tiles、rhythm game。">
 <meta name="description" content="上から流れてくるバーに合わせて鍵盤を押すと、曲が弾けるピアノゲーム。ブラウザだけで遊べます。">
 <meta property="og:title" content="ふってくるピアノ">
 <meta property="og:description" content="上から流れてくるバーに合わせて鍵盤を押すと、曲が弾けるピアノゲーム。横向きがおすすめ。">
@@ -199,10 +199,49 @@ const SONGS=[
  c:'-*1 C G G C C F C*2 G*1 C C G G C C F C*2 G*1 C*2'},
 {id:'neko',name:'ねこふんじゃった',by:'作曲者不明',lv:3,bpm:190,cl:4,pat:[],m:neko.repeat(3),c:'-*1 -*95'},
 {id:'jesu',name:'主よ、人の望みの喜びよ',by:'バッハ',lv:4,bpm:200,cl:3,pat:[[0,0],[1,2]],
- m:j1+'G4 B4 D5 G5-6 '+j1+'G4-9',c:j1c+'G G G '+j1c+'G*9'}
+ m:j1+'G4 B4 D5 G5-6 '+j1+'G4-9',c:j1c+'G G G '+j1c+'G*9'},
+{id:'kuma',name:'森のくまさん',by:'アメリカ民謡',lv:1,bpm:112,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'G4-0.5 F#4-0.5 G4-0.5 E4-2.5 E4-0.5 D#4-0.5 E4-0.5 C4-2.5 E4-0.5 D4-0.5 C4-0.5 D4-2.5 G4-0.5 A4-0.5 G4-0.5 E4-2.5 G4-0.5 A4-0.5 B4-0.5 C5 G4 E4 C4 A4-2.5 A4-0.5 B4-0.5 A4-0.5 G4 F4 E4 D4 C4-2.5 G4-0.5 F#4-0.5 G4-0.5 E4-2.5 E4-0.5 D#4-0.5 E4-0.5 C4-2.5 E4-0.5 D4-0.5 C4-0.5 D4-2.5 G4-0.5 A4-0.5 G4-0.5 E4-2.5 G4-0.5 A4-0.5 B4-0.5 C5 G4 E4 C4 A4-2.5 A4-0.5 B4-0.5 A4-0.5 G4 F4 E4 D4 C4-2.5',
+ c:'-*1.5 C C C C G G C C C C F F C G C C C C C C G G C C C C F F C G C C*.5'},
+{id:'donguri',name:'どんぐりころころ',by:'梁田貞',lv:2,bpm:112,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'G4 E4-0.5 E4-0.5 F4-0.5 E4-0.5 D4-0.5 C4-0.5 G4 E4-0.5 E4-0.5 D4-2 E4-0.5 E4-0.5 G4-0.5 G4-0.5 A4-0.5 A4 A4-0.5 C5 E4-0.5 E4-0.5 G4-2 G4-0.5 G4-0.5 E4-0.5 E4-0.5 F4-0.5 E4-0.5 D4-0.5 C4-0.5 G4 E4-0.5 E4-0.5 D4-2 G4 E4 A4 G4-0.5 G4-0.5 A4-0.5 A4-0.5 B4-0.5 B4-0.5 C5-2 G4 E4-0.5 E4-0.5 F4-0.5 E4-0.5 D4-0.5 C4-0.5 G4-0.5 G4-0.5 E4-0.5 E4-0.5 D4-2 E4-0.5 E4-0.5 G4-0.5 G4-0.5 A4-0.5 A4 A4-0.5 C5-0.5 C5-0.5 E4-0.5 E4-0.5 G4-2 G4-0.5 G4-0.5 E4-0.5 E4-0.5 F4-0.5 E4-0.5 D4-0.5 C4-0.5 G4 E4-0.5 E4-0.5 D4-2 G4-0.5 G4-0.5 E4-0.5 E4-0.5 A4-0.5 A4-0.5 G4-0.5 G4-0.5 A4-0.5 A4-0.5 B4-0.5 B4-0.5 C5-2',
+ c:'C C C G C F C C C C C G C F G C C C C G C F C C C C C G C F G C'},
+{id:'kaeru',name:'かえるのうた',by:'ドイツ民謡',lv:1,bpm:120,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'C4 D4 E4 F4 E4 D4 C4-2 E4 F4 G4 A4 G4 F4 E4-2 C4 r C4 r C4 r C4 r C4-.5 C4-.5 D4-.5 D4-.5 E4-.5 E4-.5 F4-.5 F4-.5 E4 D4 C4-2 C4 D4 E4 F4 E4 D4 C4-2 E4 F4 G4 A4 G4 F4 E4-2 C4 r C4 r C4 r C4 r C4-.5 C4-.5 D4-.5 D4-.5 E4-.5 E4-.5 F4-.5 F4-.5 E4 D4 C4-2',
+ c:'C C C*1 G*1 C C C C C C C C C C C C*1 G*1 C C C C*1 G*1 C C C C C C C C C C C C*1 G*1 C'},
+{id:'bunbun',name:'ぶんぶんぶん',by:'ボヘミア民謡',lv:1,bpm:108,cl:2,pat:[[0,0],[.5,1],[1,3],[1.5,1]],
+ m:'G4 F4 E4-2 D4-0.5 E4-0.5 F4-0.5 D4-0.5 C4-2 E4-0.5 F4-0.5 G4-0.5 E4-0.5 D4-0.5 E4-0.5 F4-0.5 D4-0.5 E4-0.5 F4-0.5 G4-0.5 E4-0.5 D4-0.5 E4-0.5 F4-0.5 D4-0.5 G4 F4 E4-2 D4-0.5 E4-0.5 F4-0.5 D4-0.5 C4-2 G4 F4 E4-2 D4-0.5 E4-0.5 F4-0.5 D4-0.5 C4-2 E4-0.5 F4-0.5 G4-0.5 E4-0.5 D4-0.5 E4-0.5 F4-0.5 D4-0.5 E4-0.5 F4-0.5 G4-0.5 E4-0.5 D4-0.5 E4-0.5 F4-0.5 D4-0.5 G4 F4 E4-2 D4-0.5 E4-0.5 F4-0.5 D4-0.5 C4-2',
+ c:'C C G C C G C G C C G C C C G C C G C G C C G C'},
+{id:'kuri',name:'大きな栗の木の下で',by:'イギリス民謡',lv:1,bpm:112,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'C4 C4-0.5 D4-0.5 E4-0.5 E4-0.5 G4 E4-0.5 E4-0.5 D4-0.5 D4-0.5 C4-2 E4 E4-0.5 F4-0.5 G4 C5 A4 C5 G4-2 C5 C5 B4 G4 A4-0.5 A4-0.5 A4-0.5 A4-0.5 G4-2 C4 C4-0.5 D4-0.5 E4-0.5 E4-0.5 G4 E4-0.5 E4-0.5 D4-0.5 D4-0.5 C4-2 C4 C4-0.5 D4-0.5 E4-0.5 E4-0.5 G4 E4-0.5 E4-0.5 D4-0.5 D4-0.5 C4-2 E4 E4-0.5 F4-0.5 G4 C5 A4 C5 G4-2 C5 C5 B4 G4 A4-0.5 A4-0.5 A4-0.5 A4-0.5 G4-2 C4 C4-0.5 D4-0.5 E4-0.5 E4-0.5 G4 E4-0.5 E4-0.5 D4-0.5 D4-0.5 C4-2',
+ c:'C C C*1 G*1 C C C F C C G F C C C C*1 G*1 C C C C*1 G*1 C C C F C C G F C C C C*1 G*1 C'},
+{id:'musunde',name:'むすんでひらいて',by:'ルソー',lv:1,bpm:116,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'E4 E4-0.5 D4-0.5 C4 C4 D4 D4 E4-0.5 D4-0.5 C4 G4 G4-0.5 F4-0.5 E4 E4 D4-0.5 C4-0.5 D4-0.5 E4-0.5 C4-2 E4 E4-0.5 F4-0.5 G4 G4 A4 A4 G4-0.5 F4-0.5 E4 E4 E4-0.5 F4-0.5 G4 G4 A4 A4 G4-2 E4 E4-0.5 D4-0.5 C4 C4 D4 D4 E4-0.5 D4-0.5 C4 G4 G4-0.5 F4-0.5 E4 E4 D4-0.5 C4-0.5 D4-0.5 E4-0.5 C4-2 E4 E4-0.5 D4-0.5 C4 C4 D4 D4 E4-0.5 D4-0.5 C4 G4 G4-0.5 F4-0.5 E4 E4 D4-0.5 C4-0.5 D4-0.5 E4-0.5 C4-2 E4 E4-0.5 F4-0.5 G4 G4 A4 A4 G4-0.5 F4-0.5 E4 E4 E4-0.5 F4-0.5 G4 G4 A4 A4 G4-2 E4 E4-0.5 D4-0.5 C4 C4 D4 D4 E4-0.5 D4-0.5 C4 G4 G4-0.5 F4-0.5 E4 E4 D4-0.5 C4-0.5 D4-0.5 E4-0.5 C4-2',
+ c:'C C G C C C G C C C F C C C F C C C G C C C G C C C G C C C G C C C F C C C F C C C G C C C G C'},
+{id:'london',name:'ロンドン橋',by:'イギリス民謡',lv:2,bpm:108,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'G4-0.75 A4-0.25 G4-0.5 F4-0.5 E4-0.5 F4-0.5 G4 D4-0.5 E4-0.5 F4 E4-0.5 F4-0.5 G4 G4-0.75 A4-0.25 G4-0.5 F4-0.5 E4-0.5 F4-0.5 G4 D4 G4 E4-0.5 C4-1.5 G4-0.75 A4-0.25 G4-0.5 F4-0.5 E4-0.5 F4-0.5 G4 D4-0.5 E4-0.5 F4 E4-0.5 F4-0.5 G4 G4-0.75 A4-0.25 G4-0.5 F4-0.5 E4-0.5 F4-0.5 G4 D4 G4 E4-0.5 C4-1.5 G4-0.75 A4-0.25 G4-0.5 F4-0.5 E4-0.5 F4-0.5 G4 D4-0.5 E4-0.5 F4 E4-0.5 F4-0.5 G4 G4-0.75 A4-0.25 G4-0.5 F4-0.5 E4-0.5 F4-0.5 G4 D4 G4 E4-0.5 C4-1.5',
+ c:'C C G C C C G C C C G C C C G C C C G C C C G C'},
+{id:'usagi',name:'うさぎとかめ',by:'納所弁次郎',lv:2,bpm:108,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'G4-0.75 E4-0.25 G4-0.75 E4-0.25 E4-0.75 D4-0.25 D4 D4-0.75 D4-0.25 C4-0.75 D4-0.25 E4-2 G4-0.75 G4-0.25 E4-0.75 G4-0.25 E4-0.75 D4-0.25 C4 D4-0.75 D4-0.25 E4-0.75 D4-0.25 C4-2 G4-0.75 G4-0.25 G4-0.75 G4-0.25 A4-0.75 A4-0.25 A4 C5-0.75 C5-0.25 C5-0.75 A4-0.25 G4-2 A4-0.75 A4-0.25 C5-0.75 A4-0.25 G4-0.75 G4-0.25 E4-0.75 E4-0.25 D4-0.75 D4-0.25 E4-0.75 D4-0.25 C4-2 G4-0.75 E4-0.25 G4-0.75 E4-0.25 E4-0.75 D4-0.25 D4 D4-0.75 D4-0.25 C4-0.75 D4-0.25 E4-2 G4-0.75 G4-0.25 E4-0.75 G4-0.25 E4-0.75 D4-0.25 C4 D4-0.75 D4-0.25 E4-0.75 D4-0.25 C4-2 G4-0.75 G4-0.25 G4-0.75 G4-0.25 A4-0.75 A4-0.25 A4 C5-0.75 C5-0.25 C5-0.75 A4-0.25 G4-2 A4-0.75 A4-0.25 C5-0.75 A4-0.25 G4-0.75 G4-0.25 E4-0.75 E4-0.25 D4-0.75 D4-0.25 E4-0.75 D4-0.25 C4-2',
+ c:'C G G C C C G C C F F C F C G C C G G C C C G C C F F C F C G C'},
+{id:'shogatsu',name:'お正月',by:'滝廉太郎',lv:1,bpm:116,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'C4-2 D4 C4-0.5 D4-0.5 E4 G4 E4-2 D4 D4 C4 D4 E4-4 C4-0.5 C4-0.5 A3-0.5 A3-0.5 G3-0.5 G3-0.5 G3 C4-0.5 C4-0.5 D4-0.5 D4-0.5 E4-2 E4-0.5 E4-0.5 D4 C4-0.5 C4-0.5 C4-0.5 C4-0.5 D4-0.5 D4-0.5 E4-0.5 E4-0.5 G4-2 C4-2 D4 C4-0.5 D4-0.5 E4 G4 E4 E4 D4 D4 E4 D4 C4-4 C4-2 D4 C4-0.5 D4-0.5 E4 G4 E4-2 D4 D4 C4 D4 E4-4 C4-0.5 C4-0.5 A3-0.5 A3-0.5 G3-0.5 G3-0.5 G3 C4-0.5 C4-0.5 D4-0.5 D4-0.5 E4-2 E4-0.5 E4-0.5 D4 C4-0.5 C4-0.5 C4-0.5 C4-0.5 D4-0.5 D4-0.5 E4-0.5 E4-0.5 G4-2 C4-2 D4 C4-0.5 D4-0.5 E4 G4 E4 E4 D4 D4 E4 D4 C4-4',
+ c:'C C C C G C*1 G*1 C C F C C*1 G*1 C C*1 G*1 C G*1 C*1 G C C C C G C*1 G*1 C C C C C C G C*1 G*1 C C F C C*1 G*1 C C*1 G*1 C G*1 C*1 G C C C C G C*1 G*1 C C'},
+{id:'yuki',name:'雪（ゆきやこんこ）',by:'文部省唱歌',lv:2,bpm:112,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'G4-0.75 A4-0.25 G4-0.75 A4-0.25 G4 E4 E4-0.75 F4-0.25 E4-0.75 F4-0.25 E4 C4 E4 C4-0.5 D4-0.5 E4 C4-0.5 D4-0.5 E4-0.75 F4-0.25 G4-0.5 G4-0.5 D4-0.75 E4-0.25 D4 G4-0.75 A4-0.25 G4-0.75 A4-0.25 G4-0.5 G4-0.5 E4-0.5 E4-0.5 E4-0.75 F4-0.25 E4-0.75 F4-0.25 E4-0.5 E4-0.5 C4 A4 G4-0.5 E4-0.5 G4-0.5 G4-0.5 E4-0.5 C4-0.5 E4-0.5 E4-0.5 D4-0.75 D4-0.25 C4-2 G4-0.75 A4-0.25 G4-0.75 A4-0.25 G4 E4 E4-0.75 F4-0.25 E4-0.75 F4-0.25 E4 C4 E4 C4-0.5 D4-0.5 E4 C4-0.5 D4-0.5 E4-0.75 F4-0.25 G4-0.5 G4-0.5 D4-0.75 E4-0.25 D4 G4-0.75 A4-0.25 G4-0.75 A4-0.25 G4-0.5 G4-0.5 E4-0.5 E4-0.5 E4-0.75 F4-0.25 E4-0.75 F4-0.25 E4-0.5 E4-0.5 C4 A4 G4-0.5 E4-0.5 G4-0.5 G4-0.5 E4-0.5 C4-0.5 E4-0.5 E4-0.5 D4-0.75 D4-0.25 C4-2',
+ c:'C C C C C C C G C C C C F*1 C*1 C C*1 G*1 C C C C C C C C G C C C C F*1 C*1 C C*1 G*1 C'},
+{id:'shabon',name:'しゃぼん玉',by:'中山晋平',lv:2,bpm:88,cl:2,pat:[[0,0],[1,2],[1,3]],
+ m:'G3-0.5 C4-0.5 C4-0.5 D4-0.5 E4-0.5 G4-0.5 G4 A4-0.5 F4-0.5 C5-0.5 A4-0.5 G4-0.5 A4-0.5 G4 E4-0.5 E4-0.5 D4-0.5 C4-0.5 D4-0.5 G4-0.5 G4 A4-0.5 A4-0.5 G4-0.5 C4-0.5 E4-0.5 D4-0.5 C4 G3-0.5 C4-0.5 C4-0.5 D4-0.5 E4-0.5 G4-0.5 G4 A4-0.5 F4-0.5 C5-0.5 A4-0.5 G4-0.5 A4-0.5 G4 E4-0.5 E4-0.5 D4-0.5 C4-0.5 D4-0.5 G4-0.5 G4 A4-0.5 A4-0.5 G4-0.5 C4-0.5 E4-0.5 D4-0.5 C4 C5-0.75 C5-0.25 C5-0.5 C5-0.5 C5-0.5 A4-0.5 G4 C4-0.5 C4-0.25 D4-0.25 E4-0.5 G4-0.5 E4-0.5 D4-0.5 C4',
+ c:'C C F C C G F*1 C*1 G*1 C*1 C C F C C G F*1 C*1 G*1 C*1 C C C G*1 C*1'},
+{id:'akatombo',name:'赤とんぼ',by:'山田耕筰',lv:2,bpm:84,cl:3,pat:[[0,0],[1,1],[2,3]],
+ m:'G3-0.5 C4-0.5 C4-1.5 D4-0.5 E4-0.5 G4-0.5 C5-0.5 A4-0.5 G4 A4-0.5 C4-0.5 C4 D4 E4-3 E4-0.5 A4-0.5 G4-1.5 A4-0.5 C5-0.5 A4-0.5 G4-0.5 A4-0.5 G4-0.5 E4-0.5 G4-0.5 E4-0.5 C4-0.5 E4-0.5 D4-0.5 C4-0.5 C4-3 G3-0.5 C4-0.5 C4-1.5 D4-0.5 E4-0.5 G4-0.5 C5-0.5 A4-0.5 G4 A4-0.5 C4-0.5 C4 D4 E4-3 E4-0.5 A4-0.5 G4-1.5 A4-0.5 C5-0.5 A4-0.5 G4-0.5 A4-0.5 G4-0.5 E4-0.5 G4-0.5 E4-0.5 C4-0.5 E4-0.5 D4-0.5 C4-0.5 C4-3',
+ c:'C C F*2 G*1 C C C C*2 G*1 C C C F*2 G*1 C C C C*2 G*1 C'}
 ];
-const CATS=[['xmas','クリスマス'],['fun','かわいい曲'],['best','名曲'],['mine','追加した曲']];
-const CAT={jingle:'xmas',silent:'xmas',joyworld:'xmas',wewish:'xmas',tannen:'xmas',deck:'xmas',gloria:'xmas',twinkle:'fun',chocho:'fun',mary:'fun',birthday:'fun',neko:'fun'};
+const CATS=[['xmas','クリスマス'],['fun','童謡'],['best','名曲'],['mine','追加した曲']];
+const CAT={jingle:'xmas',silent:'xmas',joyworld:'xmas',wewish:'xmas',tannen:'xmas',deck:'xmas',gloria:'xmas',kuma:'fun',twinkle:'fun',chocho:'fun',donguri:'fun',kaeru:'fun',bunbun:'fun',kuri:'fun',musunde:'fun',mary:'fun',usagi:'fun',london:'fun',shogatsu:'fun',yuki:'fun',shabon:'fun',akatombo:'fun',birthday:'fun',neko:'fun'};
+const ORD=Object.keys(CAT),ordOf=s=>{const i=ORD.indexOf(s.id);return i<0?999:i};
+const listOf=c=>SONGS.map((s,i)=>i).filter(i=>catOf(SONGS[i])===c).sort((a,b)=>ordOf(SONGS[a])-ordOf(SONGS[b])||a-b);
+const BUILTIN=SONGS.length;
 const catOf=s=>s.midi?'mine':CAT[s.id]||'best';
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11},SOL=['ド','ド#','レ','レ#','ミ','ファ','ファ#','ソ','ソ#','ラ','ラ#','シ'];
 const isBlack=p=>[1,3,6,8,10].includes(p%12);
@@ -355,7 +394,7 @@ function sing(p,delay,v,d){mel=mel.filter(m=>{if(Math.abs(m.p-p)>2)return perfor
 const KEY='futtekuru-piano-v1';let save={best:{}};
 try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const S={song:0,keys:Math.max(innerWidth,innerHeight)>=1000?22:15,level:1,rate:1,nofail:false,judge:1,ofs:0,acc:0,...(save.set||{})};
-{const i=SONGS.findIndex(s=>s.id===S.sid);if(i>=0)S.song=i;else if(S.song>7)S.song+=11}
+{const i=SONGS.findIndex(s=>s.id===S.sid);if(i>=0)S.song=i;else if(S.song>7)S.song+=BUILTIN-8}
 if(!SONGS[S.song])S.song=0;delete S.mode;
 if(S.v!==2){if(save.set)S.level=[1,3,4][S.level]??1;S.v=2}if(!LV[S.level])S.level=1;
 const store=()=>{S.sid=SONGS[S.song]?.id;save.set=S;try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
@@ -364,7 +403,7 @@ const starN=p=>p>=.92?3:p>=.78?2:p>=.55?1:0;
 const stars=n=>'<i>'+'★'.repeat(n)+'</i>'+'★'.repeat(3-n);
 function menu(){
  const cat=catOf(SONGS[S.song]);$('cats').innerHTML=CATS.filter(c=>SONGS.some(s=>catOf(s)===c[0])).map(([v,n])=>`<button role="tab" data-c="${v}" aria-checked="${v===cat}" aria-selected="${v===cat}">${n}</button>`).join('');
- $('songs').innerHTML=SONGS.map((s,i)=>{if(catOf(s)!==cat)return'';let b=0;for(const k in save.best)if(k.startsWith(s.id+'/'))b=Math.max(b,save.best[k]);
+ $('songs').innerHTML=listOf(cat).map(i=>{const s=SONGS[i];let b=0;for(const k in save.best)if(k.startsWith(s.id+'/'))b=Math.max(b,save.best[k]);
   return`<button class="song" role="radio" data-i="${i}" aria-checked="${i===S.song}"><b>${esc(s.name)}</b><small>${s.by} <span style="white-space:nowrap">難しさ${s.lv}/5</span></small><span class="st" aria-label="星${starN(b/1e6)}つ">${stars(starN(b/1e6))}</span></button>`}).join('');
  const seg=(id,k,o)=>$(id).innerHTML=o.map(([v,n])=>`<button role="radio" data-k="${k}" data-v="${v}" aria-checked="${S[k]==v}">${n}</button>`).join('');
  seg('o-judge','judge',[[0,'待ってくれる'],[1,'ゆるめ'],[2,'きびしめ']]);
@@ -503,7 +542,7 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('pause').onclick=pause;
-$('cats').onclick=e=>{const c=e.target.dataset.c;if(!c||c===catOf(SONGS[S.song]))return;S.song=SONGS.findIndex(s=>catOf(s)===c);store();menu();begin('attract');document.querySelector(`[data-c="${c}"]`).focus({preventScroll:true})};
+$('cats').onclick=e=>{const c=e.target.dataset.c;if(!c||c===catOf(SONGS[S.song]))return;S.song=listOf(c)[0];store();menu();begin('attract');document.querySelector(`[data-c="${c}"]`).focus({preventScroll:true})};
 $('songs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.song=+b.dataset.i;store();menu();begin('attract');document.querySelector(`[data-i="${S.song}"]`).focus({preventScroll:true})};
 $('scroll').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const{k,v}=b.dataset;S[k]=+v;store();menu();begin('attract');document.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true})});
 const note=s=>$('note').textContent=s;
