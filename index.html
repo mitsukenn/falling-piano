@@ -147,7 +147,7 @@ const av='E5 E5 E5 G5 G5-1.5 F5-.5 E5-2 E5 D5 E5 G5 E5-1.5 D5-.5 C5-2 ',ag='G5-2
 const agc='C Am Dm G C F G G C*3 F*1 C G ';
 const j1='r G4 A4 B4 D5 C5 C5 E5 D5 D5 G5 F#5 G5 D5 B4 G4 A4 B4 C5 D5 E5 D5 C5 B4 A4 B4 G4 F#4 G4 A4 D4 F#4 A4 C5 B4 A4 B4 G4 A4 B4 D5 C5 C5 E5 D5 D5 G5 F#5 G5 D5 B4 G4 A4 B4 E4 D5 C5 B4 A4 G4 D4 G4 F#4 ';
 const j1c='G G C G G Em C G C D D D G G C G G Em Am G D ';
-const ck='D#5-.5 C#5-.5 ',neko=ck+'F#3 A#4 A#4 '+ck+'F#3 A#4 A#4 '+ck+'F#3 A#4 D#3 A#4 C#3 B4 B4 '+ck+'C#3 B4 B4 '+ck+'C#3 B4 B4 '+ck+'C#3 B4 D#3 B4 F#3 A#4 A#4 ';
+const ck='D#4-.5 C#4-.5 ',nk=(a,b,c)=>{const h='F#4 F#4 ',l='F4 F4 ';return(ck+a+h).repeat(2)+ck+a+'F#4 '+b+'F#4 '+c+l+(ck+c+l).repeat(2)+ck+c+'F4 '+b+'F4 '+a+h},nkA=nk('F#3 ','D#3 ','C#3 '),neko=nkA+nk('A#4 ','C#5 ','D#5 ')+nkA;
 const ch1='G4 E4 E4 E4 F4 D4 D4 D4 C4 E4 G4 G4 E4 E4 E4-2 ';
 const SONGS=[
 {id:'twinkle',name:'きらきら星',by:'フランス民謡',lv:1,bpm:108,cl:2,pat:[[0,0],[.5,1],[1,3],[1.5,1]],
@@ -197,7 +197,7 @@ const SONGS=[
 {id:'birthday',name:'ハッピーバースデー',by:'ヒル姉妹',lv:1,bpm:108,cl:3,pat:[[0,0],[1,2],[1,3],[2,2],[2,3]],
  m:('G4-.75 G4-.25 A4 G4 C5 B4-2 G4-.75 G4-.25 A4 G4 D5 C5-2 G4-.75 G4-.25 G5 E5 C5 B4 A4 F5-.75 F5-.25 E5 C5 D5 C5-2 ').repeat(2),
  c:'-*1 C G G C C F C*2 G*1 C C G G C C F C*2 G*1 C*2'},
-{id:'neko',name:'ねこふんじゃった',by:'作曲者不明',lv:3,bpm:190,cl:4,pat:[],m:neko.repeat(3),c:'-*1 -*95'},
+{id:'neko',name:'ねこふんじゃった',by:'作曲者不明',lv:3,bpm:190,cl:4,pat:[],m:neko,c:'-*1 -*95',under:{'F#4':'A#3',F4:'B3'}},
 {id:'jesu',name:'主よ、人の望みの喜びよ',by:'バッハ',lv:4,bpm:200,cl:3,pat:[[0,0],[1,2]],
  m:j1+'G4 B4 D5 G5-6 '+j1+'G4-9',c:j1c+'G G G '+j1c+'G*9'},
 {id:'kuma',name:'森のくまさん',by:'アメリカ民謡',lv:1,bpm:112,cl:2,pat:[[0,0],[1,2],[1,3]],
@@ -249,6 +249,7 @@ const pitch=s=>{const a=/^([A-G])(#?)(\d)$/.exec(s);return 12*(+a[3]+1)+PC[a[1]]
 for(const s of SONGS){
  let t=0;s.mel=[];
  for(const k of s.m.trim().split(/\s+/)){const[n,d]=k.split('-');const u=d?+d:1;if(n!=='r')s.mel.push({b:t,d:u,p:pitch(n)});t+=u}
+ if(s.under)s.ext=s.mel.flatMap(n=>{for(const k in s.under)if(pitch(k)===n.p)return[{t:n.b,d:n.d,p:pitch(s.under[k]),v:.3}];return[]});
  s.len=t;let b=0;s.ch=[];s.ph=+(/^-\*(\d+)/.exec(s.c.trim())||[0,0])[1];
  for(const k of s.c.trim().split(/\s+/)){const[n,d]=k.split('*');const u=d?+d:s.cl;const a=/^([A-G])(m?)$/.exec(n);
   if(a){let r=36+PC[a[1]];if(r<41)r+=12;s.ch.push({b,d:u,r,t:[r,r+7,r+12,r+12+(a[2]?3:4),r+19]})}b+=u}
@@ -327,14 +328,21 @@ function build(s,keys,level,rate){
   if(!mine.has(n)){ghost.push({g:1,t,p:n.p,k:n.p,v:.42,d:Math.max(.1,n.d*q)});continue}
   notes.push({t,d:n.d*q,p:n.p})}
  acc.sort((a,b)=>a.t-b.t);
- if(level===4&&s.ext)for(const n of notes){if(n.d*rate<.3)continue;const e=acc.find(e=>!e.x&&Math.abs(e.t-n.t)<.03&&n.p-e.p>=3&&n.p-e.p<=12);if(e){e.x=1;n.two=e.p}}
+ /* 達人は左手もバーにする。同時に鳴る音は一番低い1つだけ押し、残りは伴奏に任せる */
+ const left=[];if(level===4){let mi=0,lt=-9;for(const a of acc){
+  while(mi+1<notes.length&&notes[mi+1].t<=a.t+.01)mi++;const m=notes[mi];
+  if(a.p>=60||a.t-lt<.22*1/rate||m&&a.p>m.p-3&&m.t+m.d>a.t+.01)continue;
+  lt=a.t;left.push({t:a.t,d:Math.min(.45,a.d),sd:a.d,p:a.p,l:1,a})}
+  if(left.length<8)left.length=0;else{keys=22;for(const n of left){n.a.x=1;delete n.a}}}
+ if(level===4&&s.ext&&!left.length)for(const n of notes){if(n.d*rate<.3)continue;const e=acc.find(e=>!e.x&&Math.abs(e.t-n.t)<.03&&n.p-e.p>=3&&n.p-e.p<=12);if(e){e.x=1;n.two=e.p}}
  const free=[...(S.acc?acc.filter(a=>!a.x):[]),...ghost].sort((a,b)=>a.t-b.t);
- if(level===4){const ex=[];for(const n of notes){
+ if(left.length){notes.push(...left);notes.sort((a,b)=>a.t-b.t)}
+ else if(level===4){const ex=[];for(const n of notes){
   const c=s.ch.find(c=>Math.abs(c.b*q-n.t)<.01);if(!n.two&&(!c||n.d*rate<.3))continue;
   let h=n.two||0;if(!h)for(let p=n.p-3;p>=n.p-9;p--)if(c.t.some(x=>(x-p)%12===0)){h=p;break}
   if(h)ex.push({t:n.t,d:n.d,p:h})}
   notes.push(...ex);notes.sort((a,b)=>a.t-b.t)}
- for(const n of notes){n.hold=n.d>=HOLD;n.st=0;n.k=n.p}
+ for(const n of notes){n.hold=!n.l&&n.d>=HOLD;n.st=0;n.k=n.p}
  let lo=notes.reduce((a,n)=>Math.min(a,n.p),127),hi=notes.reduce((a,n)=>Math.max(a,n.p),0);
  /* 鍵盤は常に2か3オクターブ。はみ出す曲は画面の鍵だけ折りたたむ（鳴る音はそのまま） */
  const span=keys===22?36:24;
@@ -346,7 +354,7 @@ function build(s,keys,level,rate){
  let st=lo,bs=1e9;for(let a=hi-span;a<=lo;a++){if(isBlack(a))continue;const sc=Math.abs(a+span/2-(lo+hi)/2)+(a%12===0?0:a%12===5?3:6);if(sc<bs){bs=sc;st=a}}
  lo=st;hi=st+span;
  for(const n of ghost){while(n.k<lo)n.k+=12;while(n.k>hi)n.k-=12}
- return{notes,free,ghost,lo,hi,whites:keys,end:s.len*q,q,total:notes.reduce((a,n)=>a+(n.hold?2:1),0)};
+ return{notes,left:left.length,free,ghost,lo,hi,whites:keys,end:s.len*q,q,total:notes.reduce((a,n)=>a+(n.hold?2:1),0)};
 }
 /* ---------- ピアノの音（その場で合成） ---------- */
 let ac=null,out=null;const bufs={};
@@ -421,7 +429,7 @@ function begin(kind,rate=S.rate){
  const s=SONGS[S.song];held.clear();fx.length=0;press.clear();hush();
  G={kind,rate,s,c:build(s,S.keys,S.level,rate),t:-2.6,run:true,wait:0,pt:0,combo:0,max:0,life:100,n:[0,0,0,0],msg:'',mt:0,first:0,fi:0};
  if(kind==='attract'){G.t=3;const a=G.c.notes.length,b=G.c.ghost.length;
-  $('cnt').textContent=`押すバー ${a}本、${b?'グレー（自動で鳴る）'+b+'本':'グレーなし'}${S.level===4?'。2本同時に押すバーもあります':''}`}
+  $('cnt').textContent=`押すバー ${a}本、${b?'グレー（自動で鳴る）'+b+'本':'グレーなし'}${G.c.left?'。緑のバーは左手（37鍵になります）':S.level===4?'。2本同時に押すバーもあります':''}`}
  document.body.classList.toggle('play',kind!=='attract');$('dlg').classList.remove('on');
  if(kind!=='attract'){audio();if(ac)for(const n of[...G.c.notes,...G.c.free])buf(n.p)}
  lastT=0;hud()}
@@ -437,7 +445,7 @@ function say(k,h=''){G.msg=JN[k]+h;G.mk=k;G.mt=.6}
 function strike(n,dt){
  n.st=1;const play=G.kind==='play',wt=play&&!S.judge,w3=WIN[S.judge],ad=play&&!wt?dt-S.ofs:dt,a=wt?(n.w||0)/2+Math.max(0,dt-.2):Math.abs(ad),k=a<=w3[0]?0:a<=w3[1]?1:2;
  if(play&&!wt&&Math.abs(dt)<.4)S.ofs=Math.max(-.18,Math.min(.18,S.ofs+(dt-S.ofs)*.08));
- if(G.kind!=='attract'){n.snd=sing(n.p,0,.8,n.hold?n.d+Math.max(0,dt):Math.max(.32,n.d))}
+ if(G.kind!=='attract'){n.snd=n.l?tone(n.p,0,.5,Math.max(.4,n.sd)):sing(n.p,0,.8,n.hold?n.d+Math.max(0,dt):Math.max(.32,n.d))}
  G.pt+=JP[k];G.n[k]++;G.combo++;G.max=Math.max(G.max,G.combo);G.life=Math.min(100,G.life+1.5);say(k,k&&play&&!wt?(ad>0?' 早い':' 遅い'):'');
  const[x,w]=rect(n);press.set(n.k,.22);
  fx.push({x:x+w/2,y:line,w,a:1,k:'ring'});for(let i=0;i<6;i++)fx.push({x:x+w/2,y:line-8,vx:(Math.random()-.5)*260,vy:-160-Math.random()*220,a:1,k:'dot',c:i%2?'#ffd23f':'#d3203b'});
@@ -505,7 +513,7 @@ function draw(dt){
   if(n.st===3||n.st===1&&(!n.hold||n.hd))continue;
   const[a,w]=rect(n),bk=isBlack(n.k);let bot=yOf(n.t),top=Math.min(yOf(n.t+n.d)+4,bot-Math.max(18,line*.045));
   if(n.st===1)bot=line;if(top>=H||bot-top<2)continue;
-  const m=Math.max(1.5,Math.min(5,w*.05)),col=n.st===2?'#cdb3aa':n.st===1?'#ffb800':n.hold?'#1d5fd0':bk?'#9c1029':'#24161a';
+  const m=Math.max(1.5,Math.min(5,w*.05)),col=n.st===2?'#cdb3aa':n.st===1?'#ffb800':n.l?(bk?'#0b6b45':'#12905e'):n.hold?'#1d5fd0':bk?'#9c1029':'#24161a';
   rr(a+m,top,w-2*m,bot-top,9,col);
   if(n.st!==2){x.globalAlpha=.22;rr(a+m+w*.1,top+5,Math.max(3,w*.09),Math.max(2,bot-top-10),6,'#fff');x.globalAlpha=1}
   if(!n.st&&cw>=26){x.textAlign='center';x.fillStyle='#fff';x.font=F(bk?Math.min(13,lab):lab);if(bot-top>lab+4)x.fillText(SOL[n.p%12],a+w/2,bot-7)}}
