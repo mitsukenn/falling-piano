@@ -69,15 +69,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #cnt{margin:6px 0 0;font-size:14px;font-weight:700}
 #credit{margin:10px 0 0;font-size:13px}#credit a{color:var(--deep)}
 #go{display:flex;gap:10px;padding:12px 16px;border-top:2px solid var(--soft)}
-.big{flex:2;min-height:56px;border-radius:14px;background:var(--red);color:#fff;font:400 20px/1 "Mochiy Pop One","Zen Maru Gothic",sans-serif;box-shadow:0 5px 0 var(--deep)}
+.big{flex:2 1 90px;min-height:56px;border-radius:14px;background:var(--red);color:#fff;font:400 20px/1 "Mochiy Pop One","Zen Maru Gothic",sans-serif;box-shadow:0 5px 0 var(--deep)}
 .big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
-.sub{flex:1;min-height:56px;border-radius:14px;background:var(--soft);font-weight:900;padding:0 8px;white-space:nowrap}
+.sub{flex:1 1 auto;min-height:56px;border-radius:14px;background:var(--soft);font-weight:900;padding:0 8px;white-space:nowrap}
 #hud{position:absolute;inset:0 0 auto;display:none;align-items:center;gap:12px;padding:8px 10px;pointer-events:none}
 #hud button{pointer-events:auto;min-width:48px;height:48px;border-radius:12px;background:var(--red);border:3px solid var(--ivory);color:#fff;font-weight:900;padding:0 10px}
 #bars{flex:1;display:grid;gap:5px}
 .meter{height:10px;border-radius:6px;background:#e9c8bd;overflow:hidden}
 .meter i{display:block;height:100%;width:100%;transform-origin:0 50%;background:var(--ink)}
 #life i{background:var(--red)}
+#hud #ai{background:var(--yellow);color:var(--ink);border-color:var(--ink);font:400 15px/1 "Mochiy Pop One","Zen Maru Gothic",sans-serif;white-space:nowrap;cursor:pointer}
 #score{font:400 20px/1 "Mochiy Pop One",sans-serif;font-variant-numeric:tabular-nums;min-width:5.2em;text-align:right}
 #dlg{position:absolute;inset:0;display:none;place-items:center;background:rgba(36,22,26,.62);padding:16px;overflow:auto}
 #dlg.on{display:grid}
@@ -108,7 +109,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
  <header><h1 aria-label="弾けルンです"><span aria-hidden="true" style="--i:0;--r:-6deg;--y:0em">弾</span><span aria-hidden="true" style="--i:1;--r:5deg;--y:0.06em">け</span><span aria-hidden="true" class="y" style="--i:2;--r:-8deg;--y:-0.05em">ル</span><span aria-hidden="true" class="y" style="--i:3;--r:7deg;--y:0.03em">ン</span><span aria-hidden="true" style="--i:4;--r:-4deg;--y:0.05em">で</span><span aria-hidden="true" style="--i:5;--r:6deg;--y:-0.02em">す</span></h1><p>バーが赤い線にきたら押すと、曲が鳴ります。</p><p id="turn">横向きにすると弾きやすくなります。</p></header>
  <section id="stage" aria-label="ゲーム画面">
   <canvas id="cv"></canvas>
-  <div id="hud"><button id="pause" aria-label="一時停止">II</button><div id="bars"><div class="meter" id="life"><i></i></div><div class="meter" id="prog"><i></i></div></div><div id="score">0</div></div>
+  <div id="hud"><button id="pause" aria-label="一時停止">II</button><div id="bars"><div class="meter" id="life"><i></i></div><div class="meter" id="prog"><i></i></div></div><button id="ai">AIにまかせる</button><div id="score">0</div></div>
   <div id="dlg" role="dialog" aria-live="polite"></div>
  </section>
  <section id="menu">
@@ -127,7 +128,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
    <label class="chk"><input type="checkbox" id="nofail">ミスしても最後まで弾く</label>
    <p id="credit">ピアノの音: <a href="https://sfzinstruments.github.io/pianos/salamander" target="_blank" rel="noopener">Salamander Grand Piano</a>（Alexander Holm、<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>）を短く加工して使用</p>
   </div>
-  <div id="go"><button class="big" id="start">弾く</button><button class="sub" id="demo">お手本</button><button class="sub" id="full" hidden>全画面</button></div>
+  <div id="go"><button class="big" id="start">弾く</button><button class="sub" id="demo">AI自動演奏</button><button class="sub" id="full" hidden>全画面</button></div>
  </section>
 </div>
 <script>
@@ -447,13 +448,17 @@ let G=null,W=0,H=0,kh=0,line=0;const held=new Map(),fx=[],press=new Map();
 const fall=()=>Math.min(2.3,Math.max(1.35,2/G.rate));
 function begin(kind,rate=S.rate){
  const s=SONGS[S.song];held.clear();fx.length=0;press.clear();hush();
- G={kind,rate,s,c:build(s,S.keys,S.level,rate),t:-2.6,run:true,wait:0,pt:0,combo:0,max:0,life:100,n:[0,0,0,0],msg:'',mt:0,first:0,fi:0};
+ G={kind,k0:kind,ai:kind==='demo',rate,s,c:build(s,S.keys,S.level,rate),t:-2.6,run:true,wait:0,pt:0,combo:0,max:0,life:100,n:[0,0,0,0],msg:'',mt:0,first:0,fi:0};
  if(kind==='attract'){G.t=3;const a=G.c.notes.length,b=G.c.ghost.length;
   $('cnt').textContent=`押すバー ${a}本、${b?'グレー（自動で鳴る）'+b+'本':'グレーなし'}${G.c.left?'。緑のバーは左手（37鍵になります）':S.level===4?'。2本同時に押すバーもあります':''}`}
  document.body.classList.toggle('play',kind!=='attract');$('dlg').classList.remove('on');
  if(kind!=='attract'){audio();if(ac)for(const n of[...G.c.notes,...G.c.free])buf(n.p)}
- lastT=0;hud()}
-function hud(){$('score').textContent=G.kind==='demo'?'お手本':Math.round(1e6*G.pt/G.c.total).toLocaleString();
+ lastT=0;awake();hud()}
+/* 自動演奏を見ているあいだ、画面が消えないようにする */
+let wl=null;async function awake(){const on=()=>G&&G.kind==='demo';try{if(on()&&!wl&&navigator.wakeLock){const w=await navigator.wakeLock.request('screen');wl=w;w.onrelease=()=>{if(wl===w)wl=null}}if(!on()&&wl){const w=wl;wl=null;await w.release()}}catch{}}
+/* 曲の途中で、人とAIが交代する。AIが手伝った回は記録に残さない */
+function swap(){if(!G||G.kind==='attract'||!G.run)return;held.forEach(n=>finishHold(n,true));held.clear();G.kind=G.kind==='demo'?'play':'demo';if(G.kind==='demo')G.ai=true;else{G.wait=1.8;G.life=100}G.mt=0;awake();hud()}
+function hud(){$('ai').textContent=G.kind==='demo'?'自分で弾く':'AIにまかせる';$('score').textContent=G.kind==='demo'?'AI演奏中':Math.round(1e6*G.pt/G.c.total).toLocaleString();
  $('life').firstChild.style.transform=`scaleX(${Math.max(0,G.life)/100})`;$('life').style.visibility=G.kind==='play'&&!S.nofail&&S.judge?'':'hidden'}
 /* 鍵の位置 */
 function keyRect(p){const w=W/G.c.whites;let i=0;for(let q=G.c.lo;q<p;q++)if(!isBlack(q))i++;return isBlack(p)?[i*w-w*.31,w*.62]:[i*w,w]}
@@ -488,7 +493,9 @@ function lift(id){const n=held.get(id);if(!n)return;held.delete(id);if(G)finishH
 function over(){G.run=false;hush();held.clear();
  const p=Math.max(1,Math.min(99,Math.round(100*G.t/G.c.end)));
  dialog(`<h2>ここまで！</h2><p>曲の${p}%まで弾けました。</p>`,[['again','もう一度','big'],['easy','ミスしても最後まで弾く','sub'],['menu','曲をえらぶ','sub']])}
-function done(){G.run=false;store();if(G.kind==='demo'){toMenu();return}
+function done(){G.run=false;store();
+ if(G.kind==='demo'&&G.k0==='demo'){const l=listOf(catOf(SONGS[S.song]));S.song=l[(l.indexOf(S.song)+1)%l.length];store();menu();begin('demo',G.rate);return}
+ if(G.ai){dialog(`<h2>${esc(G.s.name)}</h2><p>AIといっしょに最後まで弾けました。AIが手伝った回は、記録に残りません。</p>`,[['solo','ひとりで弾く','big'],['next','つぎの曲をAIが弾く','sub'],['menu','曲をえらぶ','sub']]);return}
  const p=G.pt/G.c.total,sc=Math.round(p*1e6),k=bestKey(),nw=sc>(save.best[k]||0);if(nw){save.best[k]=sc;store()}
  dialog(`<h2>${esc(G.s.name)}</h2><div class="stars">${stars(starN(p))}</div><div class="pt">${sc.toLocaleString()}</div><p style="margin:0">${nw?'自己ベスト更新':'ベスト '+save.best[k].toLocaleString()}、最大${G.max}コンボ</p><dl>${JN.map((n,i)=>`<div><dt>${n}</dt><dd>${G.n[i]}</dd></div>`).join('')}</dl>`,
  [['faster','もっと速く弾く','big'],['again','同じ速さでもう一度','sub'],['menu','曲をえらぶ','sub']])}
@@ -496,7 +503,8 @@ function dialog(h,b){$('dlg').innerHTML=`<div class="card">${h}<div class="row">
 function toMenu(){menu();begin('attract')}
 function pause(){if(!G||G.kind==='attract'||!G.run)return;G.run=false;held.forEach(n=>finishHold(n,true));held.clear();if(ac)ac.suspend().catch(()=>{});
  dialog('<h2>一時停止</h2>',[['resume','つづける','big'],['again','はじめから','sub'],['menu','曲をえらぶ','sub']])}
-$('dlg').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const r=G.rate,k=G.kind;
+$('dlg').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const r=G.rate,k=G.k0;
+ if(a==='solo')begin('play',r);if(a==='next'){G.kind=G.k0='demo';done()}
  if(a==='resume'){$('dlg').classList.remove('on');G.run=true;G.wait=1.8;lastT=0}
  if(a==='again')begin(k,r);if(a==='faster')begin('play',Math.min(2.5,r*1.15));
  if(a==='easy'){S.nofail=true;store();begin('play',r)}if(a==='menu'){if(ac)ac.resume().catch(()=>{});toMenu()}};
@@ -555,6 +563,7 @@ function draw(dt){
  x.globalAlpha=1;
  x.textAlign='center';
  const my=Math.min(112,line*.38);if(G.mt>0&&G.kind==='play'){G.mt-=dt;x.globalAlpha=Math.min(1,G.mt*4);x.font=`${Math.min(34,W*.085)}px "Mochiy Pop One",sans-serif`;x.lineWidth=7;x.lineJoin='round';x.strokeStyle='#fff6f0';x.strokeText(G.msg,W/2,my);x.fillStyle=['#d3203b','#1d5fd0','#24161a','#80665e'][G.mk];x.fillText(G.msg,W/2,my);x.globalAlpha=1}
+ if(G.kind==='demo'){x.font=F(Math.min(24,Math.max(15,W*.03)));x.lineWidth=7;x.lineJoin='round';x.strokeStyle='#fff6f0';const s='♪ '+G.s.name;x.strokeText(s,W/2,Math.min(96,line*.36),W-24);x.fillStyle='#d3203b';x.fillText(s,W/2,Math.min(96,line*.36),W-24)}
  const cd=G.wait>0?Math.ceil(G.wait/.6):G.t<-.5&&G.kind!=='attract'?Math.ceil((-.5-G.t)/.7):0;
  if(cd>0){x.font=`${Math.min(110,W*.25)}px "Mochiy Pop One",sans-serif`;x.lineWidth=12;x.lineJoin='round';x.strokeStyle='#fff6f0';x.strokeText(cd,W/2,line*.45);x.fillStyle='#d3203b';x.fillText(cd,W/2,line*.45)}
  for(const[k,v]of press)v-dt<=0?press.delete(k):press.set(k,v-dt)}
@@ -569,7 +578,7 @@ for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>e.preventDefau
 document.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&G.kind==='attract'){pv++;hush()}pause()}});
-$('pause').onclick=pause;
+$('pause').onclick=pause;$('ai').onclick=swap;
 $('cats').onclick=e=>{const c=e.target.dataset.c;if(!c||c===catOf(SONGS[S.song]))return;S.song=listOf(c)[0];store();menu();begin('attract');preview();document.querySelector(`[data-c="${c}"]`).focus({preventScroll:true})};
 $('songs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.song=+b.dataset.i;store();menu();begin('attract');preview();document.querySelector(`[data-i="${S.song}"]`).focus({preventScroll:true})};
 $('scroll').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const{k,v}=b.dataset;S[k]=+v;store();menu();begin('attract');document.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true})});
