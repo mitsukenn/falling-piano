@@ -384,20 +384,31 @@ const buf=m=>{const k=Math.max(21,Math.min(108,Math.round(m/3)*3));return[smp[k]
 function audio(){
  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-  ac=new C({latencyHint:'interactive'});const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;cp.connect(ac.destination);
+  ac=new C({latencyHint:'interactive'});const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;const ms=ac.createGain();ms.gain.value=.78;cp.connect(ms);ms.connect(ac.destination);
   out=ac.createGain();out.gain.value=.8;out.connect(cp);
   const L=Math.floor(ac.sampleRate*1.4),ir=ac.createBuffer(2,L,ac.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*(1-i/L)**3.5}
   const cv=ac.createConvolver(),wet=ac.createGain();cv.buffer=ir;wet.gain.value=.1;out.connect(cv);cv.connect(wet);wet.connect(cp)}
  ac.resume().catch(()=>{})}
-const live=new Set(),hush=()=>{for(const s of live)try{s.stop()}catch{}live.clear()};
+const live=new Set(),hush=()=>{mel=[];if(ac)for(const s of live)try{const q=ac.currentTime;s.g.cancelScheduledValues(q);s.g.setTargetAtTime(0,q,.025);s.stop(q+.2)}catch{}live.clear()};
 function tone(p,delay,v,d){
  if(!ac)return null;const at=ac.currentTime+Math.max(0,delay),s=ac.createBufferSource(),g=ac.createGain(),[b,r]=buf(p);
- s.buffer=b;s.playbackRate.value=r;g.gain.setValueAtTime(v,at);g.gain.setTargetAtTime(0,at+d,.13);s.connect(g);g.connect(out);s.start(at);s.stop(at+d+1);live.add(s);s.onended=()=>live.delete(s);
- return{off(w=0){const q=ac.currentTime+Math.max(0,w);if(q>=at+d)return;g.gain.cancelScheduledValues(q);g.gain.setTargetAtTime(0,q,.05)}}}
+ /* 低い音ほど大きく響くので、実物のピアノのつり合いに寄せて弱める */
+ v*=Math.max(.5,Math.min(1,1-(62-p)*.022));s.g=g.gain;g.gain.value=0;
+ s.buffer=b;s.playbackRate.value=r;g.gain.setValueAtTime(v,at);g.gain.setTargetAtTime(0,at+d,.13);s.connect(g);g.connect(out);s.start(at);s.stop(at+d+.8);live.add(s);s.onended=()=>live.delete(s);
+ return{off(w=0){const q=ac.currentTime+Math.max(0,w);if(q>=at+d)return;g.gain.cancelScheduledValues(q);g.gain.setTargetAtTime(0,q,.05);try{s.stop(Math.max(q,at)+.4)}catch{}}}}
 let mel=[];
 function sing(p,delay,v,d){mel=mel.filter(m=>{if(Math.abs(m.p-p)>2)return performance.now()<m.e;if(m.n)m.n.off(delay);return false});
  const n=tone(p,delay,v,d);mel.push({p,n,e:performance.now()+(d+1)*1000});return n}
+/* 曲をえらぶと、出だしの約6秒を鳴らす（バーの動きもそろえる） */
+let pv=0;
+async function preview(){
+ const me=++pv;audio();if(!ac)return;await Promise.race([ready,new Promise(r=>setTimeout(r,2500))]);
+ if(me!==pv||G.kind!=='attract'||document.hidden)return;
+ const s=SONGS[S.song],q=60/s.bpm/S.rate,L=6,t0=.25;G.t=-t0;G.fi=0;
+ for(const c of s.ch){if(c.b*q>=L)break;for(const[o,i]of s.pat){const t=(c.b+o)*q;if(o<c.d&&t<L)tone(c.t[i],t+t0,i?.18:.3,Math.min(1.6,(c.d-o)*q+.1))}}
+ for(const e of s.ext||[]){if(e.t*q<L)tone(e.p,e.t*q+t0,e.v,Math.min(2,e.d*q))}
+ for(const n of s.mel){if(n.b*q>=L)break;sing(n.p,n.b*q+t0,.7,Math.min(2,Math.max(.32,n.d*q)))}}
 /* ---------- 設定 ---------- */
 const KEY='futtekuru-piano-v1';let save={best:{}};
 try{save={...save,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
@@ -548,10 +559,10 @@ for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>lift(e.poin
 for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(e.key==='Escape')pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(G&&G.kind==='attract'){pv++;hush()}pause()}});
 $('pause').onclick=pause;
-$('cats').onclick=e=>{const c=e.target.dataset.c;if(!c||c===catOf(SONGS[S.song]))return;S.song=listOf(c)[0];store();menu();begin('attract');document.querySelector(`[data-c="${c}"]`).focus({preventScroll:true})};
-$('songs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.song=+b.dataset.i;store();menu();begin('attract');document.querySelector(`[data-i="${S.song}"]`).focus({preventScroll:true})};
+$('cats').onclick=e=>{const c=e.target.dataset.c;if(!c||c===catOf(SONGS[S.song]))return;S.song=listOf(c)[0];store();menu();begin('attract');preview();document.querySelector(`[data-c="${c}"]`).focus({preventScroll:true})};
+$('songs').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.song=+b.dataset.i;store();menu();begin('attract');preview();document.querySelector(`[data-i="${S.song}"]`).focus({preventScroll:true})};
 $('scroll').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const{k,v}=b.dataset;S[k]=+v;store();menu();begin('attract');document.querySelector(`[data-k="${k}"][data-v="${v}"]`).focus({preventScroll:true})});
 const note=s=>$('note').textContent=s;
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
